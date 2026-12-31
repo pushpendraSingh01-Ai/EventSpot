@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventSpot — Local cultural evenings across India</title>
+<meta name="description" content="Book garba nights, kirtan sandhyas, ghazal evenings and comedy shows hosted by local organisers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3efe7;          /* warm off-white */
+    --surface:#faf8f3;
+    --ink:#23211d;
+    --ink-2:#5c574e;
+    --ink-3:#8b857a;
+    --line:#d9d3c5;
+    --accent:#3f4b3b;      /* muted olive */
+    --accent-ink:#f3efe7;
+    --clay:#8a6a55;        /* muted clay, used sparingly */
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Hanken Grotesk",system-ui,sans-serif;
+  }
+  [data-theme="dark"]{
+    --bg:#1b1a17;
+    --surface:#23211d;
+    --ink:#ebe6da;
+    --ink-2:#b0a999;
+    --ink-3:#7d7767;
+    --line:#38352e;
+    --accent:#c9c2ae;
+    --accent-ink:#1b1a17;
+    --clay:#b59580;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  .serif{font-family:var(--serif)}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+
+  /* Header */
+  header{border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:76px}
+  .logo{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-.01em}
+  .logo i{font-style:italic;color:var(--clay)}
+  nav.links{display:flex;gap:32px;font-size:14px;color:var(--ink-2)}
+  nav.links a:hover{color:var(--ink)}
+  .actions{display:flex;align-items:center;gap:6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;border-radius:2px;font-size:14px;font-weight:500;transition:.2s}
+  .btn-solid{background:var(--accent);color:var(--accent-ink)}
+  .btn-solid:hover{opacity:.88}
+  .btn-line{border:1px solid var(--ink-3);color:var(--ink)}
+  .btn-line:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn-text{color:var(--ink-2);padding:10px 14px}
+  .btn-text:hover{color:var(--ink)}
+  .icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2)}
+  .icon-btn:hover{background:var(--line)}
+  .user{display:none;align-items:center;gap:14px;font-size:14px}
+  .user strong{font-weight:600}
+  body.authed .user{display:flex}
+  body.authed .guest{display:none}
+  .guest{display:flex;align-items:center}
+
+  /* Hero */
+  .hero{padding:96px 0 80px;display:grid;grid-template-columns:1.5fr 1fr;gap:72px;align-items:end}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6vw,76px);line-height:1.04;letter-spacing:-.025em;margin:20px 0 28px}
+  .hero h1 em{font-style:italic;color:var(--clay)}
+  .hero p.lead{font-size:18px;color:var(--ink-2);max-width:520px;margin-bottom:36px}
+  .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .next{border-top:1px solid var(--ink);padding-top:18px}
+  .next ol{list-style:none;margin-top:14px}
+  .next li{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .next li span:first-child{font-family:var(--serif);color:var(--ink-3);min-width:52px}
+  .next li b{font-weight:500;display:block}
+  .next li small{color:var(--ink-3);font-size:13px}
+
+  /* Filters */
+  .filters{border-top:1px solid var(--ink);padding:28px 0 0}
+  .filters form{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:20px;align-items:end}
+  label span{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+  input,select{width:100%;background:transparent;border:0;border-bottom:1px solid var(--ink-3);padding:8px 0;font:inherit;font-size:15px;color:var(--ink);border-radius:0;outline:0}
+  select option{background:var(--surface);color:var(--ink)}
+  input:focus,select:focus{border-bottom-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  input::placeholder{color:var(--ink-3)}
+  input[type=date]{color-scheme:light}
+  [data-theme="dark"] input[type=date]{color-scheme:dark}
+
+  /* Event list */
+  .events{padding:64px 0 96px}
+  .section-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .section-head h2{font-family:var(--serif);font-weight:400;font-size:36px;letter-spacing:-.02em}
+  .count{font-size:14px;color:var(--ink-3)}
+  .row{display:grid;grid-template-columns:280px 1fr 190px 150px;gap:36px;align-items:center;padding:28px 0;border-top:1px solid var(--line)}
+  .row:last-child{border-bottom:1px solid var(--line)}
+  .photo{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--line);border-radius:2px}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.78) sepia(.14) contrast(.97);transition:transform .6s ease}
+  .row:hover .photo img{transform:scale(1.04)}
+  .date{position:absolute;left:12px;top:12px;background:var(--bg);color:var(--ink);padding:8px 12px 7px;text-align:center;line-height:1;border-radius:2px;min-width:54px}
+  .date .d{font-family:var(--serif);font-size:26px;letter-spacing:-.02em}
+  .date .m{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-top:4px}
+  .info h3{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.2;letter-spacing:-.01em;margin:4px 0 8px}
+  .info .host{font-size:14px;color:var(--ink-2)}
+  .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);font-weight:500}
+  .where{font-size:14px;color:var(--ink-2);line-height:1.7}
+  .where b{display:block;color:var(--ink);font-weight:500}
+  .buy{text-align:right}
+  .price{font-family:var(--serif);font-size:26px;margin-bottom:10px}
+  .price small{font-family:var(--sans);font-size:12px;color:var(--ink-3);margin-left:4px}
+  .empty{padding:56px 0;color:var(--ink-3);border-top:1px solid var(--line)}
+
+  /* How / host */
+  .how{border-top:1px solid var(--line);padding:80px 0;display:grid;grid-template-columns:1fr 2fr;gap:72px}
+  .how h2{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1.15;letter-spacing:-.02em}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .steps div{border-top:1px solid var(--ink);padding-top:16px}
+  .steps .n{font-family:var(--serif);color:var(--clay);font-size:15px}
+  .steps h4{font-weight:600;margin:6px 0 6px;font-size:16px}
+  .steps p{font-size:14.5px;color:var(--ink-2)}
+  .host-band{background:var(--accent);color:var(--accent-ink);padding:72px 0}
+  .host-band .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+  .host-band h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.2;letter-spacing:-.02em;max-width:560px}
+  .host-band .btn{background:var(--accent-ink);color:var(--accent)}
+
+  /* Footer */
+  footer{padding:64px 0 36px;font-size:14px;color:var(--ink-2)}
+  .fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+  footer h5{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:14px}
+  footer li{list-style:none;margin-bottom:8px}
+  footer a:hover{color:var(--ink)}
+  .legal{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px}
+
+  /* Dialogs */
+  dialog{margin:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:36px;width:min(460px,92vw);border-radius:3px}
+  dialog::backdrop{background:rgba(25,23,20,.5)}
+  dialog h3{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.01em;margin-bottom:6px}
+  dialog .sub{font-size:14px;color:var(--ink-2);margin-bottom:26px}
+  dialog form{display:grid;gap:22px}
+  dialog .close{position:absolute;top:14px;right:16px;font-size:20px;color:var(--ink-3)}
+  .total{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--line);padding-top:18px}
+  .total .amt{font-family:var(--serif);font-size:30px;line-height:1}
+  .summary{border-top:1px solid var(--line);margin:22px 0;padding-top:14px;font-size:14px;color:var(--ink-2)}
+  .summary div{display:flex;justify-content:space-between;padding:5px 0}
+  .summary b{color:var(--ink);font-weight:500;text-align:right}
+
+  :focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+
+  @media(max-width:900px){
+    nav.links{display:none}
+    .hero{grid-template-columns:1fr;gap:48px;padding:56px 0}
+    .filters form{grid-template-columns:1fr 1fr}
+    .row{grid-template-columns:1fr;gap:16px}
+    .photo{aspect-ratio:16/10}
+    .buy{text-align:left}
+    .how{grid-template-columns:1fr;gap:36px}
+    .steps{grid-template-columns:1fr}
+    .fgrid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:520px){
+    .wrap{padding:0 20px}
+    .filters form{grid-template-columns:1fr}
+    .btn-text{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a href="#" class="logo">Event<i>Spot</i></a>
+    <nav class="links" aria-label="Primary">
+      <a href="#events">Events</a>
+      <a href="#how">How it works</a>
+      <a href="#hosts">For hosts</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark theme" title="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <div class="guest">
+        <button class="btn btn-text" data-open="loginDlg">Log in</button>
+        <button class="btn btn-solid" data-open="signupDlg">Sign up</button>
+      </div>
+      <div class="user">
+        <span>Signed in as <strong id="userName"></strong></span>
+        <button class="btn-text" id="logoutBtn" style="padding:0;text-decoration:underline">Log out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Local events, India</p>
+        <h1>Evenings worth <em>leaving the house</em> for.</h1>
+        <p class="lead">Garba nights, kirtan sandhyas, ghazal evenings and comedy showcases, run by organisers who know their city. Pick a date, choose a venue, book your seat.</p>
+        <div class="cta">
+          <a href="#events" class="btn btn-solid">Browse events</a>
+          <button class="btn btn-line" data-open="signupDlg">Host an event</button>
+        </div>
+      </div>
+      <aside class="next" aria-label="Coming up">
+        <p class="eyebrow">Coming up</p>
+        <ol id="nextList"></ol>
+      </aside>
+    </section>
+  </div>
+
+  <section id="events" class="events">
+    <div class="wrap">
+      <div class="filters">
+        <form id="filterForm" autocomplete="off">
+          <label><span>Location</span><input id="fLoc" type="text" placeholder="Ahmedabad, Delhi…"></label>
+          <label><span>Category</span>
+            <select id="fCat">
+              <option value="">All categories</option>
+              <option value="cultural">Cultural &amp; festive</option>
+              <option value="devotional">Spiritual &amp; devotional</option>
+              <option value="music">Music</option>
+              <option value="comedy">Comedy</option>
+            </select>
+          </label>
+          <label><span>On or after</span><input id="fDate" type="date"></label>
+          <label><span>Max price (₹)</span><input id="fPrice" type="number" min="0" step="50" placeholder="Any"></label>
+          <button type="button" class="btn btn-line" id="resetBtn">Reset</button>
+        </form>
+      </div>
+
+      <div class="section-head" style="margin-top:56px">
+        <h2>Upcoming events</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <section id="how" class="wrap how">
+    <h2>Booking, kept simple.</h2>
+    <div class="steps">
+      <div><span class="n">01</span><h4>Find an evening</h4><p>Filter by city, date, category and budget.</p></div>
+      <div><span class="n">02</span><h4>Choose your venue</h4><p>Many events run across more than one location. Pick the one nearest you.</p></div>
+      <div><span class="n">03</span><h4>Confirm and go</h4><p>Select the number of seats, confirm, and your booking details reach your email.</p></div>
+    </div>
+  </section>
+
+  <section id="hosts" class="host-band">
+    <div class="wrap">
+      <h2>Run a cultural group or a regular programme? List it here.</h2>
+      <button class="btn" data-open="signupDlg">Create a host account</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a href="#" class="logo" style="color:var(--ink)">Event<i>Spot</i></a>
+        <p style="margin-top:12px;max-width:300px">A booking platform for local workshops, devotional gatherings and live cultural events.</p>
+      </div>
+      <div><h5>Explore</h5><ul><li><a href="#events">Cultural &amp; festive</a></li><li><a href="#events">Spiritual &amp; devotional</a></li><li><a href="#events">Live music</a></li><li><a href="#events">Comedy</a></li></ul></div>
+      <div><h5>Hosts</h5><ul><li><a href="#">List your event</a></li><li><a href="#">Organiser dashboard</a></li><li><a href="#">Guidelines</a></li></ul></div>
+      <div><h5>Support</h5><ul><li><a href="#">Help centre</a></li><li><a href="#">Cancellations &amp; refunds</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul></div>
+    </div>
+    <p class="legal">© 2026 EventSpot. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- Dialogs -->
+<dialog id="loginDlg">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h3>Welcome back</h3><p class="sub">Log in to manage your bookings.</p>
+  <form data-auth="login">
+    <label><span>Name</span><input name="name" type="text" required placeholder="Your name"></label>
+    <label><span>Password</span><input type="password" required placeholder="••••••••"></label>
+    <button class="btn btn-solid" type="submit">Log in</button>
+  </form>
+</dialog>
+
+<dialog id="signupDlg">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h3>Create an account</h3><p class="sub">Book as a guest or list events as a host.</p>
+  <form data-auth="signup">
+    <label><span>Full name</span><input name="name" type="text" required placeholder="Rahul Sharma"></label>
+    <label><span>Email</span><input type="email" required placeholder="you@example.com"></label>
+    <label><span>Password</span><input type="password" required minlength="6" placeholder="At least 6 characters"></label>
+    <button class="btn btn-solid" type="submit">Create account</button>
+  </form>
+</dialog>
+
+<dialog id="authDlg">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h3>Please sign in first</h3><p class="sub">You need an account to book a seat.</p>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-line" style="flex:1" data-swap="loginDlg">Log in</button>
+    <button class="btn btn-solid" style="flex:1" data-swap="signupDlg">Sign up</button>
+  </div>
+</dialog>
+
+<dialog id="bookDlg">
+  <button class="close" data-close aria-label="Close">×</button>
+  <p class="eyebrow" id="bkWhen"></p>
+  <h3 id="bkTitle" style="margin-top:4px"></h3><p class="sub" id="bkHost"></p>
+  <form id="bookForm">
+    <label><span>Seats</span>
+      <select id="bkQty"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+    </label>
+    <label><span>Venue</span><select id="bkVenue"></select></label>
+    <div class="total">
+      <div><span class="eyebrow">Total</span><div class="amt" id="bkTotal">₹0</div></div>
+      <button class="btn btn-solid" type="submit">Confirm booking</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="doneDlg">
+  <button class="close" data-close aria-label="Close">×</button>
+  <h3>Booking confirmed</h3>
+  <p class="sub">Details have been sent to your email.</p>
+  <div class="summary" id="doneSummary"></div>
+  <button class="btn btn-solid" style="width:100%" data-close>Done</button>
+</dialog>
+
+<script>
+/* Sample data. Replace with your backend/API. Dates are placeholders. */
+const EVENTS = [
+  {id:1,img:"https://imgs.search.brave.com/q2KoPySv74O3MpuNKu2KI7ZxW-yaNdOr_Jmpf1oW2L4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzE1LzkzLzAxLzY3/LzM2MF9GXzE1OTMw/MTY3NTFfWHp6WXhU/TlROSlZ5dEw4bktW/d3doMHZ1RThMUTlN/alMuanBn",title:"Winter Garba & Dandiya Raas",host:"Rasotsav Cultural Club",cat:"cultural",city:"Ahmedabad",venue:"GMDC Ground",date:"2026-12-04",time:"19:00",price:999,venues:["GMDC Ground Main Dome","Karnavati Club Lawn","YMCA Club Amphitheatre"]},
+  {id:2,img:"https://images.unsplash.com/photo-1585699324551-f6c309eedeca?auto=format&fit=crop&w=900&q=80",title:"Sunset Stand-Up Comedy Showcase",host:"The Laughing Club Delhi",cat:"comedy",city:"New Delhi",venue:"Hauz Khas Social",date:"2026-12-05",time:"18:00",price:499,venues:["Hauz Khas Village Stage","Connaught Place Comedy Club","Gurugram CyberHub Lounge"]},
+  {id:3,img:"https://imgs.search.brave.com/lqrzFnDkrkNC_ngrEhXTw8kUfhXibLHVkPqBr_yDGhk/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzIwLzY3Lzk3LzIy/LzM2MF9GXzIwNjc5/NzIyNjJfNlRzQnNW/dDF1RnV3aXVTdTdB/ZjZSODhRNmVxN0Q5/ckkuanBn",title:"Bhajan & Kirtan Sandhya",host:"Ananda Devotional Mandali",cat:"devotional",city:"Vrindavan",venue:"ISKCON Temple Grounds",date:"2026-12-06",time:"18:30",price:299,venues:["ISKCON Courtyard","Prem Mandir Garden Stage","Yamuna Ghat Pavilion"]},
+  {id:4,img:"https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80",title:"Sufi Music & Ghazal Evening",host:"Nizamuddin Mehfil Ensemble",cat:"music",city:"Hyderabad",venue:"Chowmahalla Palace",date:"2026-12-11",time:"19:30",price:1200,venues:["Chowmahalla Courtyard","Banjara Hills Open Air Amphitheatre","Gachibowli Cultural Centre"]}
+];
+const CATS = {cultural:"Cultural & festive",devotional:"Spiritual & devotional",music:"Music",comedy:"Comedy"};
+const $ = s => document.querySelector(s);
+const fmtDate = (iso,o) => new Date(iso+"T00:00:00").toLocaleDateString("en-IN",o);
+const fmtTime = t => { const [h,m]=t.split(":").map(Number); return `${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`; };
+const inr = n => "₹"+n.toLocaleString("en-IN");
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Theme */
+const root = document.documentElement;
+function setTheme(t){ root.dataset.theme=t; try{localStorage.setItem("theme",t)}catch(e){} }
+try{ setTheme(localStorage.getItem("theme")||"light"); }catch(e){}
+$("#themeBtn").onclick = () => setTheme(root.dataset.theme==="dark"?"light":"dark");
+
+/* Render */
+function renderNext(){
+  $("#nextList").innerHTML = EVENTS.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).map(e=>
+    `<li><span>${fmtDate(e.date,{day:"numeric",month:"short"})}</span><div><b>${esc(e.title)}</b><small>${esc(e.city)}</small></div></li>`).join("");
+}
+function filtered(){
+  const loc=$("#fLoc").value.trim().toLowerCase(), cat=$("#fCat").value, d=$("#fDate").value, p=parseFloat($("#fPrice").value);
+  return EVENTS.filter(e=>
+    (!loc || (e.city+" "+e.venue).toLowerCase().includes(loc)) &&
+    (!cat || e.cat===cat) && (!d || e.date>=d) && (isNaN(p) || e.price<=p)
+  ).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function render(){
+  const list=filtered();
+  $("#count").textContent = list.length+(list.length===1?" event":" events");
+  $("#list").innerHTML = list.length ? list.map(e=>`
+    <article class="row">
+      <div class="photo">
+        <img src="${e.img}" alt="${esc(e.title)}" loading="lazy" onerror="this.remove()">
+        <div class="date"><div class="d">${fmtDate(e.date,{day:"numeric"})}</div><div class="m">${fmtDate(e.date,{month:"short"})}</div></div>
+      </div>
+      <div class="info"><span class="tag">${CATS[e.cat]}</span><h3>${esc(e.title)}</h3><p class="host">Hosted by ${esc(e.host)}</p></div>
+      <div class="where"><b>${esc(e.venue)}</b>${esc(e.city)}<br>${fmtTime(e.time)}</div>
+      <div class="buy"><div class="price">${inr(e.price)}<small>per person</small></div><button class="btn btn-line" data-book="${e.id}">Book now</button></div>
+    </article>`).join("") : `<p class="empty">No events match those filters. Try widening your search.</p>`;
+}
+["fLoc","fCat","fDate","fPrice"].forEach(id=>$("#"+id).addEventListener("input",render));
+$("#resetBtn").onclick = () => { $("#filterForm").reset(); render(); };
+$("#filterForm").onsubmit = e => e.preventDefault();
+renderNext(); render();
+
+/* Dialogs */
+const dlg = id => document.getElementById(id);
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-open],[data-close],[data-swap],[data-book]"); if(!t) return;
+  if(t.dataset.open) dlg(t.dataset.open).showModal();
+  else if(t.hasAttribute("data-close")) t.closest("dialog").close();
+  else if(t.dataset.swap){ t.closest("dialog").close(); dlg(t.dataset.swap).showModal(); }
+  else if(t.dataset.book) openBooking(+t.dataset.book);
+});
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{ if(e.target===d) d.close(); }));
+
+/* Auth (demo only: no real authentication) */
+let user=null, current=null;
+function setUser(name){
+  user=name; document.body.classList.toggle("authed",!!name); $("#userName").textContent=name||"";
+}
+document.querySelectorAll("[data-auth]").forEach(f=>f.addEventListener("submit",e=>{
+  e.preventDefault(); const name=f.elements.name.value.trim();
+  if(name){ setUser(name); f.closest("dialog").close(); f.reset(); }
+}));
+$("#logoutBtn").onclick = () => setUser(null);
+
+/* Booking */
+function openBooking(id){
+  if(!user){ dlg("authDlg").showModal(); return; }
+  current = EVENTS.find(e=>e.id===id);
+  $("#bkTitle").textContent=current.title;
+  $("#bkHost").textContent="Hosted by "+current.host;
+  $("#bkWhen").textContent=fmtDate(current.date,{weekday:"short",day:"numeric",month:"short"})+" · "+fmtTime(current.time);
+  $("#bkQty").value="1";
+  $("#bkVenue").innerHTML=current.venues.map(v=>`<option>${esc(v)}</option>`).join("");
+  updateTotal(); dlg("bookDlg").showModal();
+}
+function updateTotal(){ $("#bkTotal").textContent=inr(current.price*(+$("#bkQty").value)); }
+$("#bkQty").addEventListener("change",updateTotal);
+$("#bookForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const qty=+$("#bkQty").value;
+  $("#doneSummary").innerHTML = [
+    ["Event",current.title],["Venue",$("#bkVenue").value],
+    ["Date",fmtDate(current.date,{weekday:"short",day:"numeric",month:"short"})+", "+fmtTime(current.time)],
+    ["Seats",qty],["Total",inr(current.price*qty)]
+  ].map(([k,v])=>`<div><span>${k}</span><b>${esc(String(v))}</b></div>`).join("");
+  dlg("bookDlg").close(); dlg("doneDlg").showModal();
+});
+</script>
+</body>
+</html>
